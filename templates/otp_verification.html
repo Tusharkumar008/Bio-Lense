@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OTP Verification | Bio Lens</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/feather-icons"></script>
+</head>
+<body class="bg-white text-gray-800 font-[Poppins]">
+    <div class="min-h-screen flex flex-col md:flex-row">
+        <!-- Left side - Nature imagery -->
+        <div class="hidden md:block md:w-1/2 bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1518568415789-81f7c73936c6?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1887&q=80');">
+            <div class="h-full w-full bg-gradient-to-r from-green-900/70 to-green-600/60 flex items-center justify-center p-12">
+                <div class="text-white">
+                    <h1 class="text-4xl font-bold mb-4">Almost There!</h1>
+                    <p class="text-xl mb-6">We've sent a verification code to your email</p>
+                    <div class="flex space-x-4 mb-8">
+                        <div class="flex items-center">
+                            <i data-feather="shield" class="mr-2"></i>
+                            <span>Secure verification</span>
+                        </div>
+                    </div>
+                    <div class="flex space-x-4 mb-8">
+                        <div class="flex items-center">
+                            <i data-feather="clock" class="mr-2"></i>
+                            <span>Valid for 10 minutes</span>
+                        </div>
+                    </div>
+                    <div class="flex space-x-4">
+                        <div class="flex items-center">
+                            <i data-feather="lock" class="mr-2"></i>
+                            <span>Protecting your account</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right side - OTP verification form -->
+        <div class="w-full md:w-1/2 bg-gradient-to-br from-green-50 to-white flex items-center justify-center p-6">
+            <div class="w-full max-w-md">
+                <div class="text-center mb-10">
+                    <div class="inline-block p-4 rounded-full bg-green-100 mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                        </svg>
+                    </div>
+                    <h2 class="text-3xl font-bold text-gray-800">OTP Verification</h2>
+                    <p class="text-gray-500 mt-2">Please enter the verification code sent to your email</p>
+                </div>
+
+                <!-- Display Error Message -->
+                {% if error %}
+                <div class="mb-6 text-red-600 bg-red-50 p-4 rounded-lg border border-red-100 flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    {{ error }}
+                </div>
+                {% endif %}
+
+                <form action="/verify_otp" method="POST" class="space-y-6">
+                    <!-- OTP Input Boxes -->
+                    <div>
+                        <label for="otp" class="block text-sm font-medium text-gray-700 mb-3">Enter 6-Digit Code</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                </svg>
+                            </div>
+                            <input type="text" id="otp" name="otp" required
+                                class="pl-10 block w-full px-4 py-3 text-center font-bold tracking-widest border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                                placeholder="• • • • • •"
+                                maxlength="6"
+                                pattern="[0-9]{6}">
+                        </div>
+                        <p class="mt-2 text-xs text-center text-gray-500">Didn't receive the code? 
+                            <a href="#" class="text-green-600 hover:underline">Resend</a>
+                        </p>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full py-3 px-4 bg-green-600 hover:bg-green-700 focus:ring-2 focus:ring-offset-2 focus:ring-green-500 text-white font-medium rounded-lg shadow transition duration-200 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                        </svg>
+                        Verify & Proceed
+                    </button>
+                </form>
+
+                <!-- Back to Login Link -->
+                <div class="mt-8 text-center">
+                    <p class="text-gray-600">Need to use a different account?
+                        <a href="/login" class="text-green-600 font-medium hover:underline">Back to login</a>
+                    </p>
+                </div>
+
+                <!-- Footer -->
+                <div class="mt-10 text-center text-sm text-gray-500">
+                    <p>© 2025 Bio Lens. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        feather.replace();
+    </script>
+</body>
+</html>

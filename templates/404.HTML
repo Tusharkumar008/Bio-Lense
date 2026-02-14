@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page Not Found | Bio Lens</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+        @keyframes pulse-glow {
+            0%, 100% { filter: drop-shadow(0 0 15px rgba(22, 163, 74, 0.3)); }
+            50% { filter: drop-shadow(0 0 25px rgba(22, 163, 74, 0.5)); }
+        }
+        .floating {
+            animation: float 6s ease-in-out infinite, pulse-glow 4s ease-in-out infinite;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-green-50 to-white text-gray-800 min-h-screen flex flex-col">
+    <!-- Navigation Bar -->
+    <nav class="sticky top-0 bg-white shadow-sm z-40 py-3 w-full border-b border-green-100">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <a href="/" class="flex items-center">
+                        <div class="p-2 rounded-full bg-green-100">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                            </svg>
+                        </div>
+                        <span class="ml-2 text-xl font-bold text-gray-800">Bio Lens</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="flex-grow flex items-center justify-center p-6">
+        <div class="w-full max-w-4xl">
+            <div class="bg-white rounded-xl shadow-lg p-8 md:p-12 relative overflow-hidden">
+                <!-- Background Elements -->
+                <div class="absolute top-0 right-0 -mt-20 -mr-20 w-64 h-64 bg-green-100 rounded-full opacity-40"></div>
+                <div class="absolute bottom-0 left-0 -mb-20 -ml-20 w-64 h-64 bg-green-100 rounded-full opacity-40"></div>
+                
+                <div class="relative z-10">
+                    <!-- Content with Two Columns on Desktop -->
+                    <div class="flex flex-col md:flex-row items-center md:space-x-12">
+                        <!-- Left Side: Illustration -->
+                        <div class="w-full md:w-2/5 mb-8 md:mb-0">
+                            <div class="relative">
+                                <div class="floating">
+                                    <div class="p-6 rounded-full bg-green-100 inline-block">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-40 w-40 mx-auto text-green-600">
+                                            <path fill="currentColor" d="M12,3C13.05,3 14,3.95 14,5V14C14,15.05 13.05,16 12,16S10,15.05 10,14V5C10,3.95 10.95,3 12,3M12,17C13.1,17 14,17.9 14,19V20H10V19C10,17.9 10.9,17 12,17M7.59,1.58L8.8,3.31C7.26,4.28 6.21,5.94 6.04,7.88L4.06,7.69C4.28,5.07 5.64,2.83 7.59,1.58M19.94,7.69L17.96,7.88C17.79,5.94 16.74,4.28 15.2,3.31L16.41,1.58C18.36,2.83 19.72,5.07 19.94,7.69M7.03,10.41L5.66,8.97C4.39,10.39 3.65,12.23 3.65,14.25C3.65,14.67 3.69,15.08 3.76,15.5L5.73,15.22C5.67,14.9 5.64,14.56 5.64,14.25C5.64,12.72 6.18,11.35 7.03,10.41M18.36,10.41C19.21,11.35 19.75,12.72 19.75,14.25C19.75,14.56 19.72,14.9 19.66,15.22L21.63,15.5C21.7,15.08 21.74,14.67 21.74,14.25C21.74,12.23 21,10.39 19.73,8.97L18.36,10.41Z" />
+                                        </svg>
+                                    </div>
+                                    <div class="absolute inset-0 flex items-center justify-center">
+                                        <div class="bg-green-600 rounded-lg px-5 py-2 shadow-lg">
+                                            <h1 class="text-4xl font-extrabold text-white">404</h1>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Side: Text and Actions -->
+                        <div class="w-full md:w-3/5 text-center md:text-left">
+                            <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">
+                                Page Not Found
+                            </h2>
+                            <p class="text-gray-600 mb-8 leading-relaxed">
+                                The page you're looking for doesn't exist or has been moved. Let's get you back on track to growing success.
+                            </p>
+                            
+                            <!-- Action Buttons -->
+                            <div class="flex flex-col sm:flex-row justify-center md:justify-start gap-4 mb-8">
+                                <a href="/" 
+                                   class="py-3 px-6 bg-green-600 hover:bg-green-700 focus:ring-2 focus:ring-offset-2 focus:ring-green-500 text-white font-medium rounded-lg shadow transition duration-200 flex items-center justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                                    </svg>
+                                    Return Home
+                                </a>
+                                <button onclick="goBack()" 
+                                        class="py-3 px-6 border border-green-600 text-green-600 bg-white hover:bg-green-50 font-medium rounded-lg transition duration-200 flex items-center justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                                    </svg>
+                                    Go Back
+                                </button>
+                            </div>
+                            
+                            <!-- Countdown -->
+                            <div class="bg-green-50 rounded-lg p-4 inline-flex items-center border border-green-100">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-600 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                <span id="redirect-message" class="text-gray-700">
+                                    Redirecting in <span id="countdown" class="font-bold text-green-600">10</span> seconds
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Footer -->
+            <div class="mt-10 text-center text-sm text-gray-500">
+                <p>© 2025 Bio Lens. All rights reserved.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Enable feather icons
+        feather.replace();
+        
+        // Go back function
+        function goBack() {
+            window.history.back();
+        }
+        
+        // Countdown and redirect
+        let secondsLeft = 10;
+        const countdownElement = document.getElementById('countdown');
+        
+        const countdownInterval = setInterval(() => {
+            secondsLeft--;
+            countdownElement.textContent = secondsLeft;
+            
+            if (secondsLeft <= 0) {
+                clearInterval(countdownInterval);
+                window.location.href = '/';
+            }
+        }, 1000);
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bio Lense Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-100 text-gray-800 min-h-screen flex">
+    <!-- Sidebar -->
+    <aside class="bg-gray-800 text-white w-64 min-h-screen hidden md:block">
+        <div class="p-6">
+            <h1 class="text-2xl font-bold flex items-center">
+                <i class="fas fa-leaf mr-2 text-green-400"></i>
+                Bio Lense Admin
+            </h1>
+        </div>
+        <nav class="mt-6">
+            <a href="#dashboard" class="flex items-center py-3 px-6 bg-gray-700 text-green-400 border-l-4 border-green-400">
+                <i class="fas fa-tachometer-alt mr-3"></i> Dashboard
+            </a>
+            <a href="#users" class="flex items-center py-3 px-6 hover:bg-gray-700">
+                <i class="fas fa-users mr-3"></i> Users
+            </a>
+            <a href="#predictions" class="flex items-center py-3 px-6 hover:bg-gray-700">
+                <i class="fas fa-chart-line mr-3"></i> Predictions
+            </a>
+            <a href="#diseases" class="flex items-center py-3 px-6 hover:bg-gray-700">
+                <i class="fas fa-bug mr-3"></i> Disease Database
+            </a>
+            <a href="#feedback" class="flex items-center py-3 px-6 hover:bg-gray-700">
+                <i class="fas fa-comment-alt mr-3"></i> User Feedback
+            </a>
+            <a href="#settings" class="flex items-center py-3 px-6 hover:bg-gray-700">
+                <i class="fas fa-cog mr-3"></i> Settings
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col overflow-hidden">
+        <!-- Top Navigation -->
+        <header class="bg-white shadow-sm z-10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between h-16">
+                <!-- Mobile Menu Button -->
+                <button class="md:hidden text-gray-500 focus:outline-none" id="mobile-menu-button">
+                    <i class="fas fa-bars"></i>
+                </button>
+
+                <div class="flex items-center">
+                    <h2 class="text-xl font-semibold">Dashboard</h2>
+                </div>
+
+                <div class="flex items-center">
+                    <div class="relative">
+                        <button class="flex items-center p-2 rounded-full hover:bg-gray-100 focus:outline-none">
+                            <i class="fas fa-bell text-gray-500"></i>
+                            <span class="absolute top-1 right-1 bg-red-500 text-white rounded-full w-4 h-4 text-xs flex items-center justify-center">3</span>
+                        </button>
+                    </div>
+                    <div class="ml-4 flex items-center">
+                        <div class="h-8 w-8 rounded-full bg-green-500 flex items-center justify-center text-white">
+                            A
+                        </div>
+                        <span class="ml-2 font-medium">Admin User</span>
+                        <i class="fas fa-chevron-down ml-1 text-xs text-gray-500"></i>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Mobile Sidebar -->
+        <div id="mobile-sidebar" class="md:hidden fixed inset-0 z-40 hidden">
+            <div class="fixed inset-0 bg-gray-600 bg-opacity-75"></div>
+            <div class="fixed inset-y-0 left-0 flex flex-col w-64 bg-gray-800 text-white">
+                <div class="p-6 flex justify-between">
+                    <h1 class="text-2xl font-bold flex items-center">
+                        <i class="fas fa-leaf mr-2 text-green-400"></i>
+                        Bio Lense Admin
+                    </h1>
+                    <button class="text-white focus:outline-none" id="close-sidebar">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <nav class="mt-6">
+                    <a href="#dashboard" class="flex items-center py-3 px-6 bg-gray-700 text-green-400 border-l-4 border-green-400">
+                        <i class="fas fa-tachometer-alt mr-3"></i> Dashboard
+                    </a>
+                    <a href="#users" class="flex items-center py-3 px-6 hover:bg-gray-700">
+                        <i class="fas fa-users mr-3"></i> Users
+                    </a>
+                    <a href="#predictions" class="flex items-center py-3 px-6 hover:bg-gray-700">
+                        <i class="fas fa-chart-line mr-3"></i> Predictions
+                    </a>
+                    <a href="#diseases" class="flex items-center py-3 px-6 hover:bg-gray-700">
+                        <i class="fas fa-bug mr-3"></i> Disease Database
+                    </a>
+                    <a href="#feedback" class="flex items-center py-3 px-6 hover:bg-gray-700">
+                        <i class="fas fa-comment-alt mr-3"></i> User Feedback
+                    </a>
+                    <a href="#settings" class="flex items-center py-3 px-6 hover:bg-gray-700">
+                        <i class="fas fa-cog mr-3"></i> Settings
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 overflow-auto bg-gray-100">
+            <div class="py-6">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <!-- Dashboard Header -->
+                    <div class="flex flex-col md:flex-row md:justify-between md:items-center mb-8">
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-900">Admin Dashboard</h1>
+                            <p class="mt-1 text-sm text-gray-600">Welcome back! Here's what's happening with Bio Lense today.</p>
+                        </div>
+                        <div class="mt-4 md:mt-0 flex space-x-3">
+                            <button class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none">
+                                <i class="fas fa-plus mr-2"></i> New User
+                            </button>
+                            <button class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none">
+                                <i class="fas fa-download mr-2"></i> Export Data
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Stats Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                        <div class="bg-white overflow-hidden shadow rounded-lg">
+                            <div class="px-4 py-5 sm:p-6">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 bg-green-100 rounded-md p-3">
+                                        <i class="fas fa-users text-green-600 text-xl"></i>
+                                    </div>
+                                    <div class="ml-5 w-0 flex-1">
+                                        <dl>
+                                            <dt class="text-sm font-medium text-gray-500 truncate">Total Users</dt>
+                                            <dd class="text-3xl font-semibold text-gray-900">{{ total_users }}</dd>
+                                        </dl>
+                                    </div>
+                                </div>
+                                <div class="mt-4">
+                                    <div class="flex items-center text-sm text-green-600">
+                                        <i class="fas fa-arrow-up mr-1"></i>
+                                        <span>12% increase</span>
+                                        <span class="ml-2 text-gray-500">vs last month</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white overflow-hidden shadow rounded-lg">
+                            <div class="px-4 py-5 sm:p-6">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 bg-blue-100 rounded-md p-3">
+                                        <i class="fas fa-chart-line text-blue-600 text-xl"></i>
+                                    </div>
+                                    <div class="ml-5 w-0 flex-1">
+                                        <dl>
+                                            <dt class="text-sm font-medium text-gray-500 truncate">Predictions Made</dt>
+                                            <dd class="text-3xl font-semibold text-gray-900">1,284</dd>
+                                        </dl>
+                                    </div>
+                                </div>
+                                <div class="mt-4">
+                                    <div class="flex items-center text-sm text-blue-600">
+                                        <i class="fas fa-arrow-up mr-1"></i>
+                                        <span>18% increase</span>
+                                        <span class="ml-2 text-gray-500">vs last month</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white overflow-hidden shadow rounded-lg">
+                            <div class="px-4 py-5 sm:p-6">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 bg-yellow-100 rounded-md p-3">
+                                        <i class="fas fa-bug text-yellow-600 text-xl"></i>
+                                    </div>
+                                    <div class="ml-5 w-0 flex-1">
+                                        <dl>
+                                            <dt class="text-sm font-medium text-gray-500 truncate">Diseases Detected</dt>
+                                            <dd class="text-3xl font-semibold text-gray-900">42</dd>
+                                        </dl>
+                                    </div>
+                                </div>
+                                <div class="mt-4">
+                                    <div class="flex items-center text-sm text-yellow-600">
+                                        <i class="fas fa-arrow-down mr-1"></i>
+                                        <span>5% decrease</span>
+                                        <span class="ml-2 text-gray-500">vs last month</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white overflow-hidden shadow rounded-lg">
+                            <div class="px-4 py-5 sm:p-6">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 bg-indigo-100 rounded-md p-3">
+                                        <i class="fas fa-user-shield text-indigo-600 text-xl"></i>
+                                    </div>
+                                    <div class="ml-5 w-0 flex-1">
+                                        <dl>
+                                            <dt class="text-sm font-medium text-gray-500 truncate">Admins</dt>
+                                            <dd class="text-3xl font-semibold text-gray-900">{{ total_admins }}</dd>
+                                        </dl>
+                                    </div>
+                                </div>
+                                <div class="mt-4">
+                                    <div class="flex items-center text-sm text-indigo-600">
+                                        <i class="fas fa-minus mr-1"></i>
+                                        <span>No change</span>
+                                        <span class="ml-2 text-gray-500">vs last month</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Section -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <h3 class="text-lg font-medium text-gray-900">User Growth</h3>
+                            <p class="text-sm text-gray-500 mb-4">Number of new users over time</p>
+                            <div class="h-64 bg-gray-100 rounded-lg flex items-center justify-center">
+                                <!-- Placeholder for chart -->
+                                <p class="text-gray-500">User Growth Chart Placeholder</p>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <h3 class="text-lg font-medium text-gray-900">Prediction Activity</h3>
+                            <p class="text-sm text-gray-500 mb-4">Number of predictions per day</p>
+                            <div class="h-64 bg-gray-100 rounded-lg flex items-center justify-center">
+                                <!-- Placeholder for chart -->
+                                <p class="text-gray-500">Prediction Activity Chart Placeholder</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recently Added Users & Activity Feed -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                        <div class="lg:col-span-2 bg-white rounded-lg shadow">
+                            <div class="px-6 py-5 border-b border-gray-200">
+                                <h3 class="text-lg font-medium text-gray-900">Recently Added Users</h3>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full">
+                                    <thead>
+                                        <tr>
+                                            <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                User
+                                            </th>
+                                            <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                Email
+                                            </th>
+                                            <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                Joined
+                                            </th>
+                                            <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                Status
+                                            </th>
+                                            <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                Actions
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="bg-white divide-y divide-gray-200">
+                                        {% for user in users[:5] %}
+                                        <tr>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="flex items-center">
+                                                    <div class="h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-600">
+                                                        {{ user.name[0] | upper }}
+                                                    </div>
+                                                    <div class="ml-4">
+                                                        <div class="text-sm font-medium text-gray-900">{{ user.name }}</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="text-sm text-gray-900">{{ user.email }}</div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="text-sm text-gray-600">{{ user.created_at }}</div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                                    Active
+                                                </span>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                                <div class="flex space-x-2">
+                                                    <button onclick="editUser({{ user.id }})" class="text-blue-600 hover:text-blue-900">
+                                                        <i class="fas fa-edit"></i>
+                                                    </button>
+                                                    <button onclick="deleteUser({{ user.id }})" class="text-red-600 hover:text-red-900">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                                <div class="px-6 py-4 border-t border-gray-200">
+                                    <a href="#" class="text-sm font-medium text-blue-600 hover:text-blue-500">View all users</a>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-lg shadow">
+                            <div class="px-6 py-5 border-b border-gray-200">
+                                <h3 class="text-lg font-medium text-gray-900">Recent Activity</h3>
+                            </div>
+                            <div class="p-6 space-y-6">
+                                <div class="flow-root">
+                                    <ul class="-mb-8">
+                                        <li>
+                                            <div class="relative pb-8">
+                                                <span class="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200"></span>
+                                                <div class="relative flex space-x-3">
+                                                    <div>
+                                                        <span class="h-8 w-8 rounded-full bg-blue-500 flex items-center justify-center ring-8 ring-white">
+                                                            <i class="fas fa-user-plus text-white text-sm"></i>
+                                                        </span>
+                                                    </div>
+                                                    <div class="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
+                                                        <div>
+                                                            <p class="text-sm text-gray-700">New user <span class="font-medium text-gray-900">John Doe</span> registered</p>
+                                                        </div>
+                                                        <div class="text-right text-sm whitespace-nowrap text-gray-500">
+                                                            10m ago
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="relative pb-8">
+                                                <span class="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200"></span>
+                                                <div class="relative flex space-x-3">
+                                                    <div>
+                                                        <span class="h-8 w-8 rounded-full bg-green-500 flex items-center justify-center ring-8 ring-white">
+                                                            <i class="fas fa-leaf text-white text-sm"></i>
+                                                        </span>
+                                                    </div>
+                                                    <div class="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
+                                                        <div>
+                                                            <p class="text-sm text-gray-700">New disease prediction for <span class="font-medium text-gray-900">Apple Black Rot</span></p>
+                                                        </div>
+                                                        <div class="text-right text-sm whitespace-nowrap text-gray-500">
+                                                            30m ago
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="relative pb-8">
+                                                <span class="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200"></span>
+                                                <div class="relative flex space-x-3">
+                                                    <div>
+                                                        <span class="h-8 w-8 rounded-full bg-yellow-500 flex items-center justify-center ring-8 ring-white">
+                                                            <i class="fas fa-exclamation-triangle text-white text-sm"></i>
+                                                        </span>
+                                                    </div>
+                                                    <div class="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
+                                                        <div>
+                                                            <p class="text-sm text-gray-700">System alert: <span class="font-medium text-gray-900">High server load</span></p>
+                                                        </div>
+                                                        <div class="text-right text-sm whitespace-nowrap text-gray-500">
+                                                            1h ago
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="relative pb-0">
+                                                <div class="relative flex space-x-3">
+                                                    <div>
+                                                        <span class="h-8 w-8 rounded-full bg-red-500 flex items-center justify-center ring-8 ring-white">
+                                                            <i class="fas fa-trash-alt text-white text-sm"></i>
+                                                        </span>
+                                                    </div>
+                                                    <div class="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
+                                                        <div>
+                                                            <p class="text-sm text-gray-700">User <span class="font-medium text-gray-900">Jane Smith</span> deleted</p>
+                                                        </div>
+                                                        <div class="text-right text-sm whitespace-nowrap text-gray-500">
+                                                            2h ago
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div class="pt-4 text-center border-t border-gray-200">
+                                    <a href="#" class="text-sm font-medium text-blue-600 hover:text-blue-500">View all activity</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- User Management Section -->
+                    <div class="bg-white shadow rounded-lg mb-8">
+                        <div class="px-6 py-5 border-b border-gray-200 flex justify-between items-center">
+                            <h3 class="text-lg font-medium text-gray-900">User Management</h3>
+                            <div class="flex space-x-3">
+                                <div class="relative">
+                                    <input type="text" id="search" placeholder="Search users..." 
+                                    class="px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 text-sm">
+                                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                        <i class="fas fa-search text-gray-400"></i>
+                                    </div>
+                                </div>
+                                <select class="px-3 py-2 border border-gray-300 rounded-md text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500">
+                                    <option>All Users</option>
+                                    <option>Admins</option>
+                                    <option>Regular Users</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full">
+                                <thead>
+                                    <tr>
+                                        <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            ID
+                                        </th>
+                                        <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Name
+                                        </th>
+                                        <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Email
+                                        </th>
+                                        <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Role
+                                        </th>
+                                        <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Created At
+                                        </th>
+                                        <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Status
+                                        </th>
+                                        <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Actions
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody id="user-table" class="bg-white divide-y divide-gray-200">
+                                    {% for user in users %}
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ user.id }}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="flex items-center">
+                                                <div class="h-8 w-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-600">
+                                                    {{ user.name[0] | upper }}
+                                                </div>
+                                                <div class="ml-4">
+                                                    <div class="text-sm font-medium text-gray-900">{{ user.name }}</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ user.email }}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                            <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full {% if user.role == 'admin' %}bg-purple-100 text-purple-800{% else %}bg-gray-100 text-gray-800{% endif %}">
+                                                {% if user.role == 'admin' %}Admin{% else %}User{% endif %}
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ user.created_at }}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                                Active
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                            <div class="flex space-x-2">
+                                                <button onclick="editUser({{ user.id }})" class="bg-blue-100 text-blue-600 hover:bg-blue-200 p-1 rounded">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button onclick="viewUser({{ user.id }})" class="bg-green-100 text-green-600 hover:bg-green-200 p-1 rounded">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button onclick="deleteUser({{ user.id }})" class="bg-red-100 text-red-600 hover:bg-red-200 p-1 rounded">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                            <div class="px-6 py-4 border-t border-gray-200 bg-gray-50 flex items-center justify-between">
+                                <div class="flex-1 flex justify-between sm:hidden">
+                                    <a href="#" class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">Previous</a>
+                                    <a href="#" class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">Next</a>
+                                </div>
+                                <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+                                    <div>
+                                        <p class="text-sm text-gray-700">
+                                            Showing <span class="font-medium">1</span> to <span class="font-medium">10</span> of <span class="font-medium">{{ total_users }}</span> results
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                                            <a href="#" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                                <i class="fas fa-chevron-left"></i>
+                                            </a>
+                                            <a href="#" class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">1</a>
+                                            <a href="#" class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">2</a>
+                                            <a href="#" class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-green-50 text-sm font-medium text-green-600 hover:bg-green-100">3</a>
+                                            <a href="#" class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">4</a>
+                                            <a href="#" class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">5</a>
+                                            <a href="#" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                                <i class="fas fa-chevron-right"></i>
+                                            </a>
+                                        </nav>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Mobile menu toggle
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileSidebar = document.getElementById('mobile-sidebar');
+        const closeSidebar = document.getElementById('close-sidebar');
+        
+        mobileMenuButton.addEventListener('click', function() {
+            mobileSidebar.classList.toggle('hidden');
+        });
+        
+        closeSidebar.addEventListener('click', function() {
+            mobileSidebar.classList.add('hidden');
+        });
+        
+        // Search Functionality
+        const searchInput = document.getElementById('search');
+        const userTable = document.getElementById('user-table');
+        searchInput.addEventListener('input', function () {
+            const filter = searchInput.value.toLowerCase();
+            const rows = userTable.getElementsByTagName('tr');
+            for (let i = 0; i < rows.length; i++) {
+                const cells = rows[i].getElementsByTagName('td');
+                let match = false;
+                for (let j = 0; j < cells.length; j++) {
+                    if (cells[j].innerText.toLowerCase().includes(filter)) {
+                        match = true;
+                        break;
+                    }
+                }
+                rows[i].style.display = match ? '' : 'none';
+            }
+        });
+
+        // Delete User Functionality
+        function deleteUser(userId) {
+            if (confirm('Are you sure you want to delete this user?')) {
+                fetch(`/admin/delete_user/${userId}`, { method: 'POST' })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert('User deleted successfully');
+                            location.reload();
+                        } else {
+                            alert('Error: ' + data.error);
+                        }
+                    });
+            }
+        }
+
+        // Edit User Functionality
+        function editUser(userId) {
+            // You can implement a modal or redirect to an edit page
+            alert('Edit functionality for user ID: ' + userId);
+        }
+        
+        // View User Details
+        function viewUser(userId) {
+            // You can implement a modal or redirect to a details page
+            alert('View details for user ID: ' + userId);
+        }
+    </script>
+</body>
+</html>

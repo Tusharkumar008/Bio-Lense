@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plant Disease Prediction | Bio Lens</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.2.0/flowbite.min.css" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+    <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+
+    <!-- Add these two libraries for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+
+<body class="bg-gradient-to-br from-green-50 via-emerald-50 to-teal-100 min-h-screen">
+    <!-- Header/Navigation Bar -->
+       <!-- Replace the text logo with an image logo -->
+    <header class="bg-white/70 backdrop-blur-lg fixed w-full z-50 border-b border-green-100/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <a href="/" class="flex items-center space-x-2">
+                    <img src="{{ url_for('static', filename='logo.png') }}" alt="Bio Lens Logo"
+                    class="h-15 w-auto transition-all hover:scale-105">
+                </a>
+                <nav class="hidden md:flex space-x-6">
+                    <a href="/" class="text-gray-600 hover:text-green-700 transition-all">Home</a>
+                    <a href="/prediction" class="text-green-700 font-medium border-b-2 border-green-500">Prediction</a>
+                    <a href="/chat" class="text-gray-600 hover:text-green-700 transition-all">Chat</a>
+                    <a href="/forum" class="text-gray-600 hover:text-green-700 transition-all">Community</a>
+                    
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Upload Section (Visible Initially) -->
+    <section id="uploadSection" class="pt-24 pb-16">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Page Title -->
+            <div class="text-center mb-12 animate__animated animate__fadeIn">
+                <span class="px-4 py-1.5 text-xs font-semibold bg-green-100 text-green-800 rounded-full">AI POWERED</span>
+                <h1 class="text-4xl font-bold text-gray-800 mt-3">Plant Disease Detection</h1>
+                <p class="text-gray-600 mt-4 max-w-2xl mx-auto">
+                    Upload a photo of your plant and our AI will analyze it to detect diseases and provide recommendations
+                </p>
+            </div>
+
+            <!-- Main Card -->
+            <div class="bg-white rounded-3xl shadow-xl overflow-hidden mx-auto max-w-2xl animate__animated animate__fadeInUp">
+                <!-- Card Header -->
+                <div class="bg-gradient-to-r from-green-600 to-emerald-500 p-5">
+                    <h2 class="text-2xl font-bold text-white">Upload & Analyze</h2>
+                    <p class="text-green-50">Get instant disease detection results</p>
+                </div>
+
+                <div class="p-6 sm:p-10">
+                    <!-- Upload Area -->
+                    <div class="mb-8">
+                        <label for="imageInput" 
+                            class="group flex flex-col items-center justify-center px-6 py-10 bg-gradient-to-br from-gray-50 to-green-50 rounded-2xl border-2 border-dashed border-green-300 cursor-pointer hover:border-green-500 transition-all">
+                            <div class="mb-4 bg-green-100 p-5 rounded-full group-hover:bg-green-200 transition-all">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-green-600" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M4 5a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V7a2 2 0 00-2-2h-1.586a1 1 0 01-.707-.293l-1.121-1.121A2 2 0 0011.172 3H8.828a2 2 0 00-1.414.586L6.293 4.707A1 1 0 015.586 5H4zm6 9a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd" />
+                                </svg>
+                            </div>
+                            <input id="imageInput" type="file" class="hidden" accept="image/*">
+                            <span class="text-lg font-medium text-gray-700 group-hover:text-green-700 mb-1">Upload plant image</span>
+                            <span class="text-sm text-gray-500">Drag and drop or click to select</span>
+                        </label>
+                    </div>
+                    
+
+                    <!-- Preview Area -->
+                    <div id="previewArea" class="flex flex-col items-center space-y-6" style="display: none;">
+                        <div class="relative w-full">
+                            <img id="imagePreview" class="w-full h-64 object-contain rounded-xl border border-green-200" alt="Preview">
+                            <button onclick="document.getElementById('imageInput').click()" 
+                                class="absolute top-3 right-3 p-2 bg-white/80 hover:bg-white rounded-full shadow-sm text-gray-700 hover:text-green-600 transition-all">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                    <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
+                                </svg>
+                            </button>
+                        </div>
+                        
+                        <button id="analyzeButton"
+                            class="w-full py-3.5 px-6 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl font-medium hover:from-green-700 hover:to-emerald-700 shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5">
+                            <div class="flex items-center justify-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd" />
+                                </svg>
+                                Analyze Image
+                            </div>
+                        </button>
+                    </div>
+
+                    <!-- Loading State -->
+                    <div id="loadingState" class="py-10 flex flex-col items-center" style="display: none;">
+                        <lottie-player src="https://assets3.lottiefiles.com/packages/lf20_poqmycwy.json" background="transparent" speed="1" style="width: 200px; height: 200px;" loop autoplay></lottie-player>
+                        <p class="text-green-700 font-medium mt-2">Analyzing your plant...</p>
+                        <p class="text-gray-500 text-sm mt-1">This may take a moment</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Results Section (Hidden Initially) -->
+    <section id="resultsSection" class="pt-20 pb-16 hidden animate__animated animate__fadeIn">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Back Button -->
+            <button id="backButton" class="flex items-center text-green-700 hover:text-green-800 mb-6 transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" />
+                </svg>
+                Back to Upload
+            </button>
+
+            <!-- Results Header -->
+            <div class="text-center mb-10">
+                <h1 class="text-4xl font-bold text-gray-800">Analysis Results</h1>
+                <p class="text-gray-600 mt-2">Detailed analysis and recommendations for your plant</p>
+            </div>
+
+            <!-- Results Content -->
+            <div class="bg-white rounded-3xl shadow-xl overflow-hidden">
+                <!-- Result Header Banner -->
+                <div id="resultHeader" class="bg-gradient-to-r from-green-600 to-emerald-500 p-5 sm:p-8 text-white">
+                    <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                        <div>
+                            <h2 class="text-2xl sm:text-3xl font-bold">Detected: <span id="resultHeaderDisease" class="font-normal opacity-90">Loading...</span></h2>
+                            <p id="resultConfidenceText" class="text-green-50 mt-2">Analyzing with AI...</p>
+                        </div>
+                        <div id="resultConfidenceWrapper" class="bg-white/20 py-1.5 px-4 rounded-lg flex items-center gap-3">
+                            <div class="text-lg font-semibold text-white">Confidence</div>
+                            <div class="text-xl font-bold" id="resultConfidencePercent">--</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Results Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-0">
+                    <!-- Image Column -->
+                    <div class="p-5 sm:p-8 border-b lg:border-b-0 lg:border-r border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-700 mb-4">Analyzed Plant</h3>
+                        <img id="resultFullImage" class="w-full h-auto object-contain rounded-lg border border-gray-200" alt="Result Image">
+                    </div>
+                    
+                    <!-- Diagnosis Column -->
+                    <div class="p-5 sm:p-8 border-b lg:border-b-0 lg:border-r border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-700 mb-4">Diagnosis Details</h3>
+                        <div id="resultDetailedText" class="prose prose-green max-w-none">
+                            <p class="text-gray-600">Loading analysis details...</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Recommendations Column -->
+                    <div class="p-5 sm:p-8">
+                        <h3 class="text-lg font-semibold text-gray-700 mb-4">Treatment Recommendations</h3>
+                        <div id="resultRecommendations" class="prose prose-green max-w-none">
+                            <p class="text-gray-600">Preparing recommendations...</p>
+                        </div>
+                        
+                        <div class="mt-8">
+                            <h4 class="text-md font-semibold text-gray-700 mb-3">Need more help?</h4>
+                            <a href="/chat" class="flex items-center justify-center gap-2 py-2.5 px-4 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-lg hover:from-green-700 hover:to-emerald-700 transition-all font-medium">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M18 10c0 3.866-3.582 7-8 7a8.841 8.841 0 01-4.083-.98L2 17l1.338-3.123C2.493 12.767 2 11.434 2 10c0-3.866 3.582-7 8-7s8 3.134 8 7zM7 9H5v2h2V9zm8 0h-2v2h2V9zM9 9h2v2H9V9z" clip-rule="evenodd" />
+                                </svg>
+                                Chat with our AI Expert
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Related Resources -->
+                <div class="p-5 sm:p-8 bg-green-50 border-t border-green-100">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-6">Additional Resources</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        
+                        <a href="/forum" class="flex items-center p-4 bg-white rounded-lg border border-green-100 hover:shadow-md transition-all">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-green-600 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                            </svg>
+                            <div>
+                                <div class="font-medium text-gray-800">Community Forum</div>
+                                <div class="text-sm text-gray-500">Connect with other gardeners</div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="p-5 sm:p-8 border-t border-gray-200 flex flex-col sm:flex-row gap-4 justify-end">
+                    <button onclick="analyzeAnotherImage()" class="py-2.5 px-6 bg-white border border-green-500 text-green-700 rounded-lg hover:bg-green-50 transition-all">
+                        Analyze Another Image
+                    </button>
+                    <button onclick="downloadReport()" class="py-2.5 px-6 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-lg hover:from-green-700 hover:to-emerald-700 transition-all">
+                        <div class="flex items-center justify-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" />
+                            </svg>
+                            Download Report
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+       <script>
+        // JavaScript code for handling image upload and analysis
+        const imageInput = document.getElementById('imageInput');
+        const previewArea = document.getElementById('previewArea');
+        const imagePreview = document.getElementById('imagePreview');
+        const analyzeButton = document.getElementById('analyzeButton');
+        const loadingState = document.getElementById('loadingState');
+        
+        // New layout references
+        const uploadSection = document.getElementById('uploadSection');
+        const resultsSection = document.getElementById('resultsSection');
+        const backButton = document.getElementById('backButton');
+        const resultFullImage = document.getElementById('resultFullImage');
+        const resultHeaderDisease = document.getElementById('resultHeaderDisease');
+        const resultConfidencePercent = document.getElementById('resultConfidencePercent');
+        const resultConfidenceText = document.getElementById('resultConfidenceText');
+        const resultDetailedText = document.getElementById('resultDetailedText');
+        const resultRecommendations = document.getElementById('resultRecommendations');
+    
+        imageInput.addEventListener('change', function() {
+            const file = imageInput.files[0];
+            if (file) {
+                const url = URL.createObjectURL(file);
+                imagePreview.src = url;
+                previewArea.style.display = 'flex';
+            }
+        });
+    
+        // Allow drag and drop
+        const dropArea = document.querySelector('label[for="imageInput"]');
+        
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, preventDefaults, false);
+        });
+        
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropArea.addEventListener(eventName, highlight, false);
+        });
+        
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, unhighlight, false);
+        });
+        
+        function highlight() {
+            dropArea.classList.add('border-green-500', 'bg-green-50');
+        }
+        
+        function unhighlight() {
+            dropArea.classList.remove('border-green-500', 'bg-green-50');
+        }
+        
+        dropArea.addEventListener('drop', handleDrop, false);
+        
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const file = dt.files[0];
+            
+            if (file && file.type.startsWith('image/')) {
+                imageInput.files = dt.files;
+                const url = URL.createObjectURL(file);
+                imagePreview.src = url;
+                previewArea.style.display = 'flex';
+            }
+        }
+    
+        analyzeButton.addEventListener('click', function() {
+            const formData = new FormData();
+            formData.append('image', imageInput.files[0]);
+            loadingState.style.display = 'flex';
+            previewArea.style.display = 'none';
+    
+            fetch('/api/analyze', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                loadingState.style.display = 'none';
+                
+                // Switch to full-page results view
+                uploadSection.classList.add('hidden');
+                resultsSection.classList.remove('hidden');
+                
+                // Update the results
+                resultFullImage.src = URL.createObjectURL(imageInput.files[0]);
+                
+                if (data.status === 'success') {
+                    // Format the disease name for better display
+                    const formattedDisease = data.prediction.replace(/_/g, ' ').replace(/___/g, ' - ');
+                    
+                    // Display the confidence as percentage
+                    const confidencePercent = (data.confidence * 100).toFixed(1);
+                    
+                    // Update header info
+                    resultHeaderDisease.textContent = formattedDisease;
+                    resultConfidencePercent.textContent = `${confidencePercent}%`;
+                    resultConfidenceText.textContent = `Analyzed with ${confidencePercent}% confidence`;
+                    
+                    // Create detailed information with Gemini data
+                    resultDetailedText.innerHTML = `
+                        <div class="space-y-4">
+                            <p>Our AI has identified <strong>${formattedDisease}</strong> with ${confidencePercent}% confidence.</p>
+                            
+                            <div class="bg-green-50 p-4 rounded-lg border-l-4 border-green-500">
+                                <div class="flex items-center mb-2">
+                                    <h4 class="font-medium text-green-800 mr-2">About this condition</h4>
+                                    <span class="px-2 py-0.5 text-xs font-semibold bg-blue-100 text-blue-800 rounded-full">GEMINI AI</span>
+                                </div>
+                                <p class="text-gray-700">${data.detailed_info || "Loading Gemini analysis..."}</p>
+                            </div>
+                            
+                            <div class="mt-4">
+                                <div class="flex items-center mb-2">
+                                    <h4 class="font-medium text-gray-800 mr-2">Symptoms</h4>
+                                    <span class="px-2 py-0.5 text-xs font-semibold bg-blue-100 text-blue-800 rounded-full">GEMINI AI</span>
+                                </div>
+                                <ul class="list-disc pl-5 space-y-1 text-gray-700">
+                                    ${data.symptoms && data.symptoms.length > 0 ?
+                                        data.symptoms.map(symptom => `<li>${symptom}</li>`).join('') :
+                                        `<li>Loading symptom information from Gemini...</li>`
+                                    }
+                                </ul>
+                            </div>
+                            
+                            <div class="mt-4">
+                                <h4 class="font-medium text-gray-800 mb-2">Severity Level</h4>
+                                <div class="flex items-center gap-2">
+                                    ${getSeverityHTML(confidencePercent)}
+                                    <span class="text-sm text-gray-600">${getSeverityText(confidencePercent)}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // Display recommendations from Gemini
+                    resultRecommendations.innerHTML = `
+                        <div class="space-y-4">
+                            <div class="flex items-center mb-3">
+                                <span class="px-2 py-1 text-xs font-semibold bg-blue-100 text-blue-800 rounded-full mr-2">GEMINI AI</span>
+                                <span class="text-sm text-gray-500">Powered recommendations</span>
+                            </div>
+                            
+                            <p class="text-gray-700">Based on Gemini's analysis, here are the recommended actions to treat this condition:</p>
+                            <ul class="list-disc pl-5 space-y-2 text-gray-700">
+                                ${data.recommendations && data.recommendations.length > 0 ? 
+                                    data.recommendations.map(rec => `<li>${rec}</li>`).join('') : 
+                                    `<li>Loading treatment recommendations from Gemini...</li>`
+                                }
+                            </ul>
+                            
+                            <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-500 mt-6">
+                                <div class="flex items-center mb-2">
+                                    <h4 class="font-medium text-blue-800 mr-2">Prevention Tips</h4>
+                                    <span class="px-2 py-0.5 text-xs font-semibold bg-blue-100 text-blue-800 rounded-full">GEMINI AI</span>
+                                </div>
+                                <ul class="list-disc pl-5 space-y-1 text-gray-700">
+                                    ${data.prevention_tips && data.prevention_tips.length > 0 ?
+                                        data.prevention_tips.map(tip => `<li>${tip}</li>`).join('') :
+                                        `<li>Loading prevention advice from Gemini...</li>`
+                                    }
+                                </ul>
+                            </div>
+                            
+                            <div class="bg-green-50/50 p-4 rounded-lg border border-green-200 mt-6">
+                                <div class="flex items-center mb-2">
+                                    <h4 class="font-medium text-green-800 mr-2">Care Instructions</h4>
+                                    <span class="px-2 py-0.5 text-xs font-semibold bg-blue-100 text-blue-800 rounded-full">GEMINI AI</span>
+                                </div>
+                                <p class="text-gray-700">${data.care_instructions || "Loading care instructions from Gemini..."}</p>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    // Error handling
+                    resultHeaderDisease.textContent = "Analysis Failed";
+                    resultConfidencePercent.textContent = "0%";
+                    resultConfidenceText.textContent = "Could not analyze image";
+                    resultDetailedText.innerHTML = `<p class="text-red-600">Error: ${data.error}</p>
+                        <p class="mt-4">Please try uploading a different image or check that your image contains a clear view of the plant.</p>`;
+                    resultRecommendations.innerHTML = '<p class="text-gray-600">No recommendations available due to error.</p>';
+                }
+            })
+            .catch(error => {
+                loadingState.style.display = 'none';
+                console.error('Error:', error);
+                
+                // Switch to full-page results view but show error
+                uploadSection.classList.add('hidden');
+                resultsSection.classList.remove('hidden');
+                
+                // Show error in results
+                resultHeaderDisease.textContent = "Analysis Failed";
+                resultConfidencePercent.textContent = "0%";
+                resultConfidenceText.textContent = "Could not analyze image";
+                resultDetailedText.innerHTML = '<p class="text-red-600">An error occurred during analysis. Please try again.</p>';
+                resultRecommendations.innerHTML = '<p class="text-gray-600">No recommendations available due to error.</p>';
+            });
+        });
+    
+        // Back button functionality
+        backButton.addEventListener('click', function() {
+            resultsSection.classList.add('hidden');
+            uploadSection.classList.remove('hidden');
+            
+            // Reset the upload form
+            imageInput.value = '';
+            previewArea.style.display = 'none';
+        });
+    
+        // Function to analyze another image
+        function analyzeAnotherImage() {
+            resultsSection.classList.add('hidden');
+            uploadSection.classList.remove('hidden');
+            
+            // Reset the upload form
+            imageInput.value = '';
+            previewArea.style.display = 'none';
+        }
+    /////////////////////////////////////////////////////////////////////////////////////
+        // Mock function for downloading report
+        // PDF download implementation with Gemini AI integration
+        function downloadReport() {
+            // Show loading toast
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-5 left-1/2 transform -translate-x-1/2 bg-green-100 text-green-800 px-6 py-3 rounded-lg shadow-md z-50 animate__animated animate__fadeIn';
+            toast.innerHTML = `
+                <div class="flex items-center">
+                    <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-green-800" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Generating PDF report...
+                </div>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            // Get disease name and analysis data
+            const diseaseName = resultHeaderDisease.textContent;
+            const confidencePercent = resultConfidencePercent.textContent;
+            
+            // Get the current date and time for the report
+            const now = new Date();
+            const currentDate = now.toLocaleDateString();
+            const currentTime = now.toLocaleTimeString();
+            
+            // Create a logo image element to use for the PDF
+            const logoImg = new Image();
+            logoImg.crossOrigin = "Anonymous"; // Handle cross-origin issues
+            logoImg.src = "/static/Logo.png";
+            
+            // Generate PDF using jsPDF
+            try {
+                // Create PDF document
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF('p', 'mm', 'a4');
+                
+                // Continue with PDF generation after logo loads or on error
+                const generatePDF = () => {
+                    // Create a more attractive header with a gradient effect
+                    // Create gradient background with a more professional look
+                    doc.setFillColor(255, 255, 255); // White background
+                    doc.rect(0, 0, 210, 35, 'F');
+                    
+                    // Add green accent stripe at top
+                    doc.setFillColor(76, 175, 80);
+                    doc.rect(0, 0, 210, 8, 'F');
+                    
+                    // Add logo if it loaded successfully
+                    try {
+                        if (logoImg.complete && logoImg.naturalHeight !== 0) {
+                            doc.addImage(logoImg, 'PNG', 15, 12, 20, 20);
+                        }
+                    } catch (logoError) {
+                        console.error("Could not add logo:", logoError);
+                    }
+                    
+                    // Add title with better positioning
+                    doc.setTextColor(76, 175, 80);
+                    doc.setFontSize(24);
+                    doc.setFont('helvetica', 'bold');
+                    doc.text('Plant Disease Report', 45, 22);
+                    
+                    // Add date and time with nicer formatting
+                    doc.setTextColor(100, 100, 100);
+                    doc.setFontSize(10);
+                    doc.setFont('helvetica', 'normal');
+                    doc.text(`Generated on: ${currentDate} at ${currentTime}`, 45, 30);
+                    
+                    // Add report ID for a professional touch
+                    const reportId = `Report #${Math.floor(Math.random() * 1000000).toString().padStart(6, '0')}`;
+                    doc.setTextColor(100, 100, 100);
+                    doc.setFontSize(10);
+                    doc.text(reportId, 170, 30, { align: 'right' });
+                    
+                    // Add divider
+                    doc.setDrawColor(220, 220, 220);
+                    doc.setLineWidth(0.5);
+                    doc.line(15, 38, 195, 38);
+                    
+                    // Create image section with better styling
+                    // Add a light background for the image section
+                    doc.setFillColor(248, 250, 248);
+                    doc.roundedRect(15, 45, 180, 70, 3, 3, 'F');
+                    
+                    // Capture the plant image
+                    html2canvas(resultFullImage).then(canvas => {
+                        const imgData = canvas.toDataURL('image/jpeg', 0.9);
+                        
+                        // Add the image with better positioning and border
+                        doc.addImage(imgData, 'JPEG', 20, 52, 55, 55);
+                        
+                        // Add decorative border around image
+                        doc.setDrawColor(76, 175, 80);
+                        doc.setLineWidth(0.5);
+                        doc.roundedRect(20, 52, 55, 55, 2, 2, 'S');
+                        
+                                               // Add report details with improved formatting
+                        doc.setTextColor(50, 50, 50); // White text for better contrast
+                        doc.setFontSize(16);
+                        doc.setFont('helvetica', 'bold');
+                        doc.text('Disease Identification', 85, 58);
+                        
+                        // Add disease info with better styling - green background matching the theme
+                        doc.setFillColor(76, 175, 80, 0.9); // More opaque green background
+                        doc.roundedRect(85, 62, 105, 40, 2, 2, 'F');
+                        
+                        doc.setTextColor(255, 255, 255); // White text for better contrast
+                        doc.setFontSize(12);
+                        doc.setFont('helvetica', 'bold');
+                        doc.text('Detected Disease:', 90, 72);
+                        
+                        doc.setFont('helvetica', 'normal');
+                        doc.text(diseaseName, 145, 72);
+                        
+                        doc.setFont('helvetica', 'bold');
+                        doc.text('Confidence Level:', 90, 82);
+                        
+                        // Add a confidence visualization
+                        const confValue = parseFloat(confidencePercent);
+                        doc.setFont('helvetica', 'normal');
+                        doc.text(confidencePercent, 145, 82);
+                        
+                        // Add a confidence bar with white background
+                        doc.setDrawColor(255, 255, 255);
+                        doc.setFillColor(255, 255, 255, 0.3); // Semi-transparent white
+                        doc.roundedRect(90, 88, 95, 6, 3, 3, 'FD');
+                        
+                        // Fill the confidence bar with a brighter accent color
+                        doc.setFillColor(255, 255, 255, 0.9); // Nearly opaque white
+                        const fillWidth = Math.min(95 * (confValue/100), 95);
+                        doc.roundedRect(90, 88, fillWidth, 6, 3, 3, 'F');
+                        
+                        // Add elegant section divider
+                        doc.setDrawColor(76, 175, 80, 0.5);
+                        doc.setLineWidth(0.5);
+                        doc.line(15, 125, 195, 125);
+                        
+                        // Add decorative section heading with icon-like element
+                        let yPosition = 135;
+                        
+                        // About section with improved styling
+                        doc.setFillColor(76, 175, 80);
+                        doc.circle(20, yPosition, 3, 'F');
+                        doc.setTextColor(76, 175, 80);
+                        doc.setFontSize(16);
+                        doc.setFont('helvetica', 'bold');
+                        doc.text('About This Disease', 30, yPosition + 1);
+                        
+                        // Add detailed information with better formatting
+                        doc.setTextColor(60, 60, 60);
+                        doc.setFontSize(11);
+                        doc.setFont('helvetica', 'normal');
+                        
+                        // Get the detailed info text with better error handling
+                        const detailedInfoElement = document.querySelector("#resultDetailedText .bg-green-50 p.text-gray-700");
+                        const detailedInfo = detailedInfoElement ? detailedInfoElement.textContent : "No detailed information available";
+                        const wrappedDetailedInfo = doc.splitTextToSize(detailedInfo, 175);
+                        
+                        yPosition += 10;
+                        doc.text(wrappedDetailedInfo, 20, yPosition);
+                        
+                        // Update y-position based on text length
+                        yPosition += wrappedDetailedInfo.length * 5 + 10;
+                        
+                        // Symptoms section with improved styling
+                        doc.setFillColor(76, 175, 80);
+                        doc.circle(20, yPosition, 3, 'F');
+                        doc.setTextColor(76, 175, 80);
+                        doc.setFontSize(16);
+                        doc.setFont('helvetica', 'bold');
+                        doc.text('Symptoms', 30, yPosition + 1);
+                        
+                        // Get symptoms list with better styling
+                        const symptomsItems = document.querySelectorAll('#resultDetailedText ul li');
+                        
+                        doc.setTextColor(60, 60, 60);
+                        doc.setFontSize(11);
+                        doc.setFont('helvetica', 'normal');
+                        
+                        // Add each symptom with improved bullet points
+                        yPosition += 10;
+                        if (symptomsItems && symptomsItems.length > 0) {
+                            symptomsItems.forEach((item, index) => {
+                                if (index < 8) {
+                                    const symptomText = item.textContent;
+                                    const wrappedSymptom = doc.splitTextToSize(`• ${symptomText}`, 170);
+                                    doc.text(wrappedSymptom, 25, yPosition);
+                                    yPosition += wrappedSymptom.length * 6;
+                                }
+                            });
+                        } else {
+                            doc.text("• No symptoms information available", 25, yPosition);
+                            yPosition += 7;
+                        }
+                        
+                        // Add new page if needed
+                        if (yPosition > 250) {
+                            doc.addPage();
+                            
+                            // Add green accent stripe at top of new page
+                            doc.setFillColor(76, 175, 80);
+                            doc.rect(0, 0, 210, 8, 'F');
+                            
+                            yPosition = 30;
+                        }
+                        
+                        // Treatment recommendations with improved styling
+                        doc.setFillColor(76, 175, 80);
+                        doc.circle(20, yPosition, 3, 'F');
+                        doc.setTextColor(76, 175, 80);
+                        doc.setFontSize(16);
+                        doc.setFont('helvetica', 'bold');
+                        doc.text('Treatment Recommendations', 30, yPosition + 1);
+                        
+                        // Get recommendation list with better formatting
+                        const recommendationItems = document.querySelectorAll('#resultRecommendations ul:first-of-type li');
+                        
+                        doc.setTextColor(60, 60, 60);
+                        doc.setFontSize(11);
+                        doc.setFont('helvetica', 'normal');
+                        
+                        // Add each recommendation with improved bullet points
+                        yPosition += 10;
+                        if (recommendationItems && recommendationItems.length > 0) {
+                            recommendationItems.forEach(item => {
+                                const recommendationText = item.textContent;
+                                const wrappedRecommendation = doc.splitTextToSize(`• ${recommendationText}`, 170);
+                                doc.text(wrappedRecommendation, 25, yPosition);
+                                yPosition += wrappedRecommendation.length * 6;
+                                
+                                // Add new page if needed
+                                if (yPosition > 270) {
+                                    doc.addPage();
+                                    
+                                    // Add green accent stripe at top of new page
+                                    doc.setFillColor(76, 175, 80);
+                                    doc.rect(0, 0, 210, 8, 'F');
+                                    
+                                    yPosition = 30;
+                                }
+                            });
+                        } else {
+                            doc.text("• No treatment recommendations available", 25, yPosition);
+                            yPosition += 7;
+                        }
+                        
+                        yPosition += 10;
+                        
+                        // Prevention tips with improved styling
+                        doc.setFillColor(76, 175, 80);
+                        doc.circle(20, yPosition, 3, 'F');
+                        doc.setTextColor(76, 175, 80);
+                        doc.setFontSize(16);
+                        doc.setFont('helvetica', 'bold');
+                        doc.text('Prevention Tips', 30, yPosition + 1);
+                        
+                        // Get prevention tips list with better formatting
+                        const preventionItems = document.querySelectorAll('.bg-blue-50 ul li');
+                        
+                        doc.setTextColor(60, 60, 60);
+                        doc.setFontSize(11);
+                        doc.setFont('helvetica', 'normal');
+                        
+                        // Add each prevention tip with improved bullet points
+                        yPosition += 10;
+                        if (preventionItems && preventionItems.length > 0) {
+                            preventionItems.forEach(item => {
+                                const preventionText = item.textContent;
+                                const wrappedPrevention = doc.splitTextToSize(`• ${preventionText}`, 170);
+                                doc.text(wrappedPrevention, 25, yPosition);
+                                yPosition += wrappedPrevention.length * 6;
+                                
+                                // Add new page if needed
+                                if (yPosition > 270) {
+                                    doc.addPage();
+                                    
+                                    // Add green accent stripe at top of new page
+                                    doc.setFillColor(76, 175, 80);
+                                    doc.rect(0, 0, 210, 8, 'F');
+                                    
+                                    yPosition = 30;
+                                }
+                            });
+                        } else {
+                            doc.text("• No prevention tips available", 25, yPosition);
+                            yPosition += 7;
+                        }
+                        
+                        yPosition += 10;
+                        
+                        // Care instructions with improved styling
+                        doc.setFillColor(76, 175, 80);
+                        doc.circle(20, yPosition, 3, 'F');
+                        doc.setTextColor(76, 175, 80);
+                        doc.setFontSize(16);
+                        doc.setFont('helvetica', 'bold');
+                        doc.text('Care Instructions', 30, yPosition + 1);
+                        
+                        // Get care instructions with better formatting
+                        const careElement = document.querySelector(".bg-green-50\\/50 p.text-gray-700");
+                        const careInstructions = careElement ? careElement.textContent : "No care instructions available";
+                        
+                        const wrappedCareInstructions = doc.splitTextToSize(careInstructions, 170);
+                        
+                        doc.setTextColor(60, 60, 60);
+                        doc.setFontSize(11);
+                        doc.setFont('helvetica', 'normal');
+                        yPosition += 10;
+                        doc.text(wrappedCareInstructions, 25, yPosition);
+                        
+                        // Add attractive footer with border and background
+                        const pageCount = doc.internal.getNumberOfPages();
+                        for (let i = 1; i <= pageCount; i++) {
+                            doc.setPage(i);
+                            
+                            // Add footer background
+                            doc.setFillColor(245, 250, 245);
+                            doc.rect(0, 280, 210, 17, 'F');
+                            
+                            // Add footer border
+                            doc.setDrawColor(76, 175, 80, 0.5);
+                            doc.setLineWidth(0.5);
+                            doc.line(0, 280, 210, 280);
+                            
+                            // Add footer text
+                            doc.setTextColor(100, 100, 100);
+                            doc.setFontSize(8);
+                            doc.text('Generated by Bio Lens Plant Disease Detection - Powered by Gemini AI', 105, 287, { align: 'center' });
+                            
+                            // Add page numbers
+                            doc.text(`Page ${i} of ${pageCount}`, 190, 287, { align: 'right' });
+                        }
+                        
+                        // Save the PDF with the disease name
+                        const sanitizedDiseaseName = diseaseName.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+                        doc.save(`BioLens_Report_${sanitizedDiseaseName}_${now.toISOString().split('T')[0]}.pdf`);
+                        
+                        // Show success toast
+                        document.body.removeChild(toast);
+                        const successToast = document.createElement('div');
+                        successToast.className = 'fixed bottom-5 left-1/2 transform -translate-x-1/2 bg-green-100 text-green-800 px-6 py-3 rounded-lg shadow-md z-50 animate__animated animate__fadeIn';
+                        successToast.innerHTML = `
+                            <div class="flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                </svg>
+                                PDF Report downloaded successfully!
+                            </div>
+                        `;
+                        
+                        document.body.appendChild(successToast);
+                        
+                        // Remove notification after 3 seconds
+                        setTimeout(() => {
+                            successToast.classList.remove('animate__fadeIn');
+                            successToast.classList.add('animate__fadeOut');
+                            setTimeout(() => document.body.removeChild(successToast), 1000);
+                        }, 3000);
+                    });
+                };
+                
+                
+                // Try to load the logo, then generate PDF
+                if (logoImg.complete) {
+                    generatePDF();
+                } else {
+                    logoImg.onload = function() {
+                        generatePDF();
+                    };
+                    logoImg.onerror = function() {
+                        console.warn("Could not load logo, generating PDF without logo");
+                        generatePDF();
+                    };
+                    
+                    // Set a timeout in case the logo takes too long to load
+                    setTimeout(function() {
+                        if (!logoImg.complete) {
+                            console.warn("Logo loading timed out, generating PDF without logo");
+                            generatePDF();
+                        }
+                    }, 2000);
+                }
+            } catch (error) {
+                console.error('Error generating PDF:', error);
+                
+                // Show error toast
+                document.body.removeChild(toast);
+                const errorToast = document.createElement('div');
+                errorToast.className = 'fixed bottom-5 left-1/2 transform -translate-x-1/2 bg-red-100 text-red-800 px-6 py-3 rounded-lg shadow-md z-50 animate__animated animate__fadeIn';
+                errorToast.innerHTML = `
+                    <div class="flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        Error generating PDF. Please try again.
+                    </div>
+                `;
+                
+                document.body.appendChild(errorToast);
+                
+                // Remove notification after 3 seconds
+                setTimeout(() => {
+                    errorToast.classList.remove('animate__fadeIn');
+                    errorToast.classList.add('animate__fadeOut');
+                    setTimeout(() => document.body.removeChild(errorToast), 1000);
+                }, 3000);
+            }
+        }
+           
+    
+        // Helper function to get severity HTML based on confidence
+        function getSeverityHTML(confidence) {
+            const level = getSeverityLevel(confidence);
+            const colors = {
+                low: 'bg-yellow-500',
+                medium: 'bg-orange-500',
+                high: 'bg-red-600'
+            };
+            
+            let html = '';
+            for (let i = 1; i <= 5; i++) {
+                if (i <= level) {
+                    html += `<div class="w-5 h-2.5 rounded-sm ${colors[level <= 2 ? 'low' : level <= 4 ? 'medium' : 'high']}"></div>`;
+                } else {
+                    html += `<div class="w-5 h-2.5 rounded-sm bg-gray-200"></div>`;
+                }
+            }
+            return html;
+        }
+    
+        // Helper function to get severity level from confidence
+        function getSeverityLevel(confidence) {
+            // Higher confidence might mean more severe disease
+            // This is a simplified example; in reality you might want different logic
+            if (confidence > 95) return 5;
+            if (confidence > 90) return 4;
+            if (confidence > 80) return 3;
+            if (confidence > 70) return 2;
+            return 1;
+        }
+    
+        // Helper function to get severity text
+        function getSeverityText(confidence) {
+            const level = getSeverityLevel(confidence);
+            if (level >= 5) return "Critical - Immediate action required";
+            if (level >= 4) return "Severe - Prompt action recommended";
+            if (level >= 3) return "Moderate - Treatment needed";
+            if (level >= 2) return "Mild - Monitor closely";
+            return "Low - Early stage";
+        }
+    </script>
+</body>
+</html>

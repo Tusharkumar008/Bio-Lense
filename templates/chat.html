@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bio Lens AI Assistant | Agriculture & Farming Support</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
+    <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            300: '#86efac',
+                            400: '#4ade80',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        },
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #22c55e;
+            border-radius: 10px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #16a34a;
+        }
+
+        /* Message animation */
+        .message-in {
+            animation: slideInRight 0.3s ease forwards;
+            opacity: 0;
+            transform: translateX(20px);
+        }
+
+        .message-out {
+            animation: slideInLeft 0.3s ease forwards;
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+
+        @keyframes slideInRight {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInLeft {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Mobile sidebar scrolling fixes */
+        .sidebar-mobile {
+            max-height: 100vh;
+            overflow-y: auto;
+        }
+
+        /* Make sure the New Chat button stays at the bottom */
+        .mobile-sidebar-content {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .mobile-sidebar-nav {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        /* Typing indicator */
+        .typing-indicator span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: #22c55e;
+            border-radius: 50%;
+            margin: 0 1px;
+            animation: bounce 1.5s infinite ease-in-out;
+        }
+
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            60%,
+            100% {
+                transform: translateY(0);
+            }
+
+            30% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .delete-chat-btn {
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .p-3:hover .delete-chat-btn {
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-green-50 via-emerald-50 to-teal-100">
+    <div class="flex h-screen w-screen overflow-hidden">
+        <!-- Sidebar -->
+        <div class="w-64 bg-white border-r border-green-100 hidden lg:flex flex-col">
+            <!-- Logo -->
+            <div class="p-4 border-b border-green-100">
+                <a href="/" class="flex items-center space-x-2">
+                    <div class="flex items-center">
+                        <img src="{{ url_for('static', filename='logo.png') }}" alt="Bio Lens Logo"
+                            class="h-15 w-auto transition-all hover:scale-105">
+                    </div>
+                </a>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="flex-1 overflow-y-auto custom-scrollbar p-4">
+                <div class="mb-8">
+                    <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Navigation</h3>
+                    <a href="/" class="flex items-center px-3 py-2 text-gray-700 rounded-lg hover:bg-green-50 mb-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3 text-gray-500" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                        </svg>
+                        Home
+                    </a>
+                    <a href="/prediction"
+                        class="flex items-center px-3 py-2 text-gray-700 rounded-lg hover:bg-green-50 mb-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3 text-gray-500" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                        </svg>
+                        Prediction
+                    </a>
+                    <a href="/chat"
+                        class="flex items-center px-3 py-2 bg-green-50 text-green-700 font-medium rounded-lg mb-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3 text-green-600" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+                        </svg>
+                        Chat
+                    </a>
+                    <a href="/forum"
+                        class="flex items-center px-3 py-2 text-gray-700 rounded-lg hover:bg-green-50 mb-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3 text-gray-500" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M17 20h5v-2a4 4 0 00-4-4h-1M9 20H4v-2a4 4 0 014-4h1m6 0a4 4 0 100-8 4 4 0 000 8zm-6 0a4 4 0 100-8 4 4 0 000 8z" />
+                        </svg>
+                        Community
+                    </a>
+                </div>
+
+                <!-- Recent Chats -->
+                <div class="space-y-2">
+                    <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Recent Chats</h3>
+                    <div id="recent-chats" class="space-y-2 pr-1">
+                        <!-- Chats will be loaded here -->
+                        <div class="text-sm text-gray-500">Loading recent chats...</div>
+                    </div>
+                </div>
+            </nav>
+
+
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col">
+            <!-- Mobile Header -->
+            <header class="lg:hidden bg-white border-b border-green-100 py-3 px-4 flex justify-between items-center">
+                <button id="mobile-menu-button" class="p-1 rounded-md hover:bg-gray-100">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+                <div class="flex items-center space-x-2">
+                    <div class="bg-green-500 h-8 w-8 rounded-md flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                        </svg>
+                    </div>
+                    <span class="text-lg font-bold text-gray-800">Bio Lens</span>
+                </div>
+                <button id="mobile-new-chat-btn"
+                    class="bg-gradient-to-r from-green-600 to-emerald-500 hover:opacity-90 text-white rounded-full p-2 flex items-center justify-center transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                    </svg>
+                </button>
+            </header>
+
+            <!-- Chat Header -->
+            <div class="bg-white border-b border-green-100 py-3 px-6 flex items-center justify-between hidden lg:flex">
+                <div class="flex items-center">
+                    <div
+                        class="flex items-center justify-center h-10 w-10 rounded-full bg-gradient-to-r from-green-500 to-emerald-600 text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                        </svg>
+                    </div>
+                    <div class="ml-3">
+                        <div class="text-lg font-semibold text-gray-800">Bio Lens AI Assistant</div>
+                        <div class="text-sm text-gray-500">Farming & Agriculture Specialist</div>
+                    </div>
+                </div>
+                <!-- New Chat Button -->
+                <div class="border-t border-green-100">
+                    <button id="new-chat-btn"
+                        class="w-full bg-gradient-to-r from-green-600 to-emerald-500 hover:opacity-90 text-white font-medium py-2 px-4 rounded-lg flex items-center justify-center transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                        </svg>
+                        New Chat
+                    </button>
+                </div>
+            </div>
+
+            <!-- Chat Messages -->
+            <div id="chat-messages"
+                class="flex-1 overflow-y-auto overflow-x-hidden p-6 space-y-6 custom-scrollbar bg-gradient-to-br from-slate-50 via-green-50 to-emerald-50">
+                <!-- Welcome Message -->
+                {% if not messages %}
+                <div id="welcome-message" class="flex items-center justify-center h-full">
+                    <div class="text-center max-w-4xl mx-auto px-6">
+                        <div class="mb-12">
+                            <div class="relative mb-8">
+                                <div class="w-24 h-24 bg-gradient-to-br from-green-500 via-emerald-600 to-teal-600 rounded-2xl flex items-center justify-center mx-auto shadow-2xl shadow-green-500/25">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                                    </svg>
+                                </div>
+                                <div class="absolute -top-2 -right-2 w-8 h-8 bg-yellow-400 rounded-full animate-pulse"></div>
+                            </div>
+                            <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-6 leading-tight">
+                                Bio Lens AI Assistant
+                            </h1>
+                            <p class="text-xl text-gray-600 mb-8 max-w-2xl mx-auto leading-relaxed">
+                                Your intelligent agricultural companion powered by advanced AI. Get expert insights on crop management, disease detection, sustainable farming, and agricultural best practices.
+                            </p>
+                        </div>
+
+                        <div class="grid md:grid-cols-3 gap-6 text-left mb-8">
+                            <div class="bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-xl border border-white/20 hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
+                                <div class="w-14 h-14 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center mb-4 shadow-lg">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                                    </svg>
+                                </div>
+                                <h3 class="font-bold text-gray-900 mb-3 text-lg">Disease Detection</h3>
+                                <p class="text-gray-600 leading-relaxed">Advanced AI-powered plant disease identification with instant treatment recommendations and preventive measures.</p>
+                            </div>
+
+                            <div class="bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-xl border border-white/20 hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
+                                <div class="w-14 h-14 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center mb-4 shadow-lg">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                                    </svg>
+                                </div>
+                                <h3 class="font-bold text-gray-900 mb-3 text-lg">Expert Knowledge</h3>
+                                <p class="text-gray-600 leading-relaxed">Access comprehensive agricultural expertise covering crop science, soil management, and modern farming techniques.</p>
+                            </div>
+
+                            <div class="bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-xl border border-white/20 hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
+                                <div class="w-14 h-14 bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl flex items-center justify-center mb-4 shadow-lg">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                                    </svg>
+                                </div>
+                                <h3 class="font-bold text-gray-900 mb-3 text-lg">Sustainable Solutions</h3>
+                                <p class="text-gray-600 leading-relaxed">Learn eco-friendly farming practices, organic methods, and sustainable agriculture strategies for long-term success.</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-gradient-to-r from-green-600 via-emerald-600 to-teal-600 rounded-2xl p-8 text-white shadow-2xl">
+                            <div class="flex items-center justify-center mb-4">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                                </svg>
+                                <h3 class="text-2xl font-bold">Ready to Get Started?</h3>
+                            </div>
+                            <p class="text-center text-green-100 mb-6 text-lg">Ask me anything about agriculture, farming techniques, or plant care. I'm here to help you grow better crops and maximize your yield.</p>
+                            <div class="flex justify-center">
+                                <div class="animate-bounce">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {% for message in messages %}
+                <div class="flex items-start {{ 'justify-end message-out' if message.sender_id == session['user_id'] else 'message-in' }} max-w-3xl mx-auto">
+                    {% if message.sender_id == session['user_id'] %}
+                    <div class="bg-gradient-to-r from-green-500 to-emerald-600 rounded-lg rounded-tl-none py-3 px-4 shadow-sm max-w-[70%] flex-shrink-0">
+                        <p class="text-white leading-relaxed break-words">{{ message.message }}</p>
+                        <div class="text-xs text-green-100 mt-3 flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            {{ message.timestamp if message.timestamp else '' }}
+                        </div>
+                    </div>
+                    <div class="flex-shrink-0 ml-3">
+                        <div class="h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 font-bold">
+                            You
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="flex-shrink-0">
+                        <div class="h-10 w-10 rounded-full bg-gradient-to-r from-green-500 to-emerald-600 flex items-center justify-center text-white font-bold">
+                            AI
+                        </div>
+                    </div>
+                    <div class="ml-3 bg-white rounded-lg rounded-tl-none py-3 px-4 shadow-sm max-w-[70%] flex-shrink-0">
+                        <div class="text-gray-700 prose leading-relaxed break-words">{{ message.message }}</div>
+                        <div class="text-xs text-gray-400 mt-3 flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            {{ message.timestamp if message.timestamp else '' }}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Suggested Questions -->
+            <div id="suggested-questions" class="px-6 py-3 bg-white border-t border-green-100">
+                <p class="text-xs text-green-700 font-medium mb-2">Suggested Questions:</p>
+                <div class="flex flex-wrap gap-2">
+                    <button
+                        class="suggestion-btn bg-green-50 text-green-700 text-sm px-3 py-1 rounded-full border border-green-200 hover:bg-green-100 transition">How
+                        can I improve soil fertility naturally?</button>
+                    <button
+                        class="suggestion-btn bg-green-50 text-green-700 text-sm px-3 py-1 rounded-full border border-green-200 hover:bg-green-100 transition">Best
+                        practices for water conservation</button>
+                    <button
+                        class="suggestion-btn bg-green-50 text-green-700 text-sm px-3 py-1 rounded-full border border-green-200 hover:bg-green-100 transition">Organic
+                        pest control methods</button>
+                    <button
+                        class="suggestion-btn bg-green-50 text-green-700 text-sm px-3 py-1 rounded-full border border-green-200 hover:bg-green-100 transition">When
+                        should I harvest rice?</button>
+                </div>
+            </div>
+
+            <!-- Chat Input -->
+            <div class="border-t border-green-100 p-4 bg-white">
+                <form id="chat-form" class="flex items-center max-w-3xl mx-auto">
+                    <input id="message-input" type="text" placeholder="Ask a farming question..."
+                        class="flex-1 border border-gray-300 rounded-full py-3 px-4 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                        required>
+                    <button type="submit"
+                        class="ml-2 bg-gradient-to-r from-green-600 to-emerald-500 text-white p-3 rounded-full hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-green-500 transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                        </svg>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const chatForm = document.getElementById('chat-form');
+            const messageInput = document.getElementById('message-input');
+            const chatMessages = document.getElementById('chat-messages');
+            const suggestedQuestions = document.querySelectorAll('.suggestion-btn');
+            // Function to load recent chats
+            loadRecentChats();
+            // Function to load recent chats
+            // Replace the existing loadRecentChats function
+            // Update the loadRecentChats function to better handle message truncation
+            async function loadRecentChats() {
+                try {
+                    const response = await fetch('/api/recent_chats');
+                    const chats = await response.json();
+            
+                    const recentChatsDiv = document.getElementById('recent-chats');
+                    if (!recentChatsDiv) {
+                        console.error('Recent chats container not found');
+                        return;
+                    }
+            
+                    recentChatsDiv.innerHTML = '';
+            
+                    // Check if we have any chats
+                    if (!chats || chats.length === 0) {
+                        recentChatsDiv.innerHTML = '<p class="text-sm text-gray-500 p-2">No recent chats</p>';
+                        return;
+                    }
+            
+                    // Add each chat to the UI
+                    chats.forEach(chat => {
+                        const chatDiv = document.createElement('div');
+                        chatDiv.className = 'p-3 bg-white rounded-lg shadow hover:bg-green-50 cursor-pointer mb-2 relative';
+            
+                        // Get first user message as the title (if any)
+                        let chatTitle = chat.first_user_message || `Chat #${chat.chat_id}`;
+            
+                        // Truncate title if too long (more than 20 chars)
+                        if (chatTitle.length > 20) {
+                            chatTitle = chatTitle.substring(0, 20) + '...';
+                        }
+            
+                        // Format the preview message and ensure it's truncated
+                        let messagePreview = chat.last_message || 'No messages yet';
+                        if (messagePreview.length > 30) {
+                            messagePreview = messagePreview.substring(0, 30) + '...';
+                        }
+            
+                        chatDiv.innerHTML = `
+                            <div class="flex justify-between items-start">
+                                <div class="flex-1 pr-2">
+                                    <p class="text-sm font-medium text-gray-800">${chatTitle}</p>
+                                    <p class="text-sm text-gray-700 overflow-hidden text-ellipsis whitespace-nowrap" style="max-width: 180px;">${messagePreview}</p>
+                                    <div class="flex justify-between items-center mt-1">
+                                        <span class="text-xs text-gray-500">${new Date(chat.created_at).toLocaleString()}</span>
+                                        <button class="delete-chat-btn ml-2 text-red-500 hover:text-red-700 transition-opacity" 
+                                            data-chat-id="${chat.chat_id}">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+            
+                        // Add click event listener for chat navigation
+                        chatDiv.addEventListener('click', (e) => {
+                            // Don't navigate if delete button was clicked
+                            if (e.target.closest('.delete-chat-btn')) {
+                                e.stopPropagation();
+                                return;
+                            }
+                            window.location.href = `/chat/${chat.chat_id}`;
+                        });
+            
+                        recentChatsDiv.appendChild(chatDiv);
+            
+                        // Add separate event listener for the delete button
+                        const deleteBtn = chatDiv.querySelector('.delete-chat-btn');
+                        deleteBtn.addEventListener('click', async (e) => {
+                            e.stopPropagation(); // Prevent navigation
+            
+                            // Show confirmation dialog
+                            if (confirm(`Are you sure you want to delete this chat?\n"${chatTitle}"`)) {
+                                try {
+                                    const response = await fetch(`/api/chat/${chat.chat_id}/delete`, {
+                                        method: 'DELETE'
+                                    });
+            
+                                    if (response.ok) {
+                                        // Remove the chat from UI
+                                        chatDiv.remove();
+                                        // If we're currently viewing this chat, redirect to main chat page
+                                        const currentChatId = window.location.pathname.split('/').pop();
+                                        if (currentChatId === String(chat.chat_id)) {
+                                            window.location.href = '/chat';
+                                        }
+                                    } else {
+                                        alert('Failed to delete chat. Please try again.');
+                                    }
+                                } catch (error) {
+                                    console.error('Error deleting chat:', error);
+                                    alert('An error occurred while deleting the chat.');
+                                }
+                            }
+                        });
+                    });
+                } catch (error) {
+                    console.error('Error loading recent chats:', error);
+                    const recentChatsDiv = document.getElementById('recent-chats');
+                    if (recentChatsDiv) {
+                        recentChatsDiv.innerHTML = '<p class="text-sm text-red-500 p-2">Error loading chats</p>';
+                    }
+                }
+            }
+
+            // Remove the nested DOMContentLoaded event listener and keep just one
+            document.addEventListener('DOMContentLoaded', () => {
+                // Other code remains the same
+
+                // Call loadRecentChats directly here
+                loadRecentChats();
+            });
+
+
+            // Event listener for the "New Chat" button
+            const newChatButton = document.getElementById('new-chat-btn');
+            if (newChatButton) {
+                newChatButton.addEventListener('click', async () => {
+                    const response = await fetch('/api/new_chat', { method: 'POST' });
+                    const data = await response.json();
+                    if (data.chat_id) {
+                        window.location.href = `/chat/${data.chat_id}`;
+                    }
+                });
+            }
+            // Event listener for the mobile "New Chat" button
+            const mobileNewChatButton = document.getElementById('mobile-new-chat-btn');
+            if (mobileNewChatButton) {
+                mobileNewChatButton.addEventListener('click', async () => {
+                    const response = await fetch('/api/new_chat', { method: 'POST' });
+                    const data = await response.json();
+                    if (data.chat_id) {
+                        window.location.href = `/chat/${data.chat_id}`;
+                    }
+                });
+            }
+
+
+
+
+
+            // Function to add a message to the chat
+            function addMessage(message, isUser = false) {
+                // Hide welcome message when first message is added
+                const welcomeMessage = document.getElementById('welcome-message');
+                if (welcomeMessage && welcomeMessage.style.display !== 'none') {
+                    welcomeMessage.style.display = 'none';
+                }
+
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `flex items-start ${isUser ? 'justify-end message-out' : 'message-in'} max-w-3xl mx-auto`;
+
+                // Format message with proper HTML if it's from AI
+                let formattedMessage = message;
+                if (!isUser) {
+                    // Convert markdown-like formatting to HTML
+                    formattedMessage = message
+                        // Handle bold text with ** markers
+                        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                        // Handle italic text with * markers
+                        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                        // Handle bullet points
+                        .replace(/\n\s*[-*•]\s+([^\n]+)/g, '<li>$1</li>')
+                        // Handle numbered lists
+                        .replace(/\n\s*\d+\.\s+([^\n]+)/g, '<li>$1</li>')
+                        // Handle paragraphs
+                        .replace(/\n\n/g, '</p><p>')
+                        // Handle line breaks
+                        .replace(/\n/g, '<br>');
+
+                    // Wrap with <ul> if there are list items but no ul tags
+                    if (formattedMessage.includes('<li>') && !formattedMessage.includes('<ul>')) {
+                        formattedMessage = formattedMessage.replace(/(<li>.*?<\/li>)/gs, '<ul class="list-disc ml-5 mt-2">$1</ul>');
+                    }
+
+                    // Wrap with paragraph tags if not already wrapped
+                    if (!formattedMessage.startsWith('<p>')) {
+                        formattedMessage = '<p>' + formattedMessage + '</p>';
+                    }
+                }
+
+                const messageContent = isUser ?
+                    `<div class="bg-gradient-to-r from-green-500 to-emerald-600 rounded-lg rounded-tl-none py-3 px-4 shadow-sm max-w-[70%] flex-shrink-0">
+                        <p class="text-white leading-relaxed break-words">${message}</p>
+                        <div class="text-xs text-green-100 mt-3 flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            ${new Date().toLocaleTimeString()}
+                        </div>
+                    </div>
+                    <div class="flex-shrink-0 ml-3">
+                        <div class="h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 font-bold">
+                            You
+                        </div>
+                    </div>` :
+                    `<div class="flex-shrink-0">
+                        <div class="h-10 w-10 rounded-full bg-gradient-to-r from-green-500 to-emerald-600 flex items-center justify-center text-white font-bold">
+                            AI
+                        </div>
+                    </div>
+                    <div class="ml-3 bg-white rounded-lg rounded-tl-none py-3 px-4 shadow-sm max-w-[70%] flex-shrink-0">
+                        <div class="text-gray-700 prose leading-relaxed break-words">${formattedMessage}</div>
+                        <div class="text-xs text-gray-400 mt-3 flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            ${new Date().toLocaleTimeString()}
+                        </div>
+                    </div>`;
+
+                messageDiv.innerHTML = messageContent;
+                chatMessages.appendChild(messageDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            // Function to add typing indicator
+            function addTypingIndicator() {
+                const typingDiv = document.createElement('div');
+                typingDiv.className = 'flex items-start message-in typing-container max-w-3xl mx-auto';
+                typingDiv.id = 'typing-indicator';
+                typingDiv.innerHTML = `
+                    <div class="flex-shrink-0">
+                        <div class="h-10 w-10 rounded-full bg-gradient-to-r from-green-500 to-emerald-600 flex items-center justify-center text-white font-bold">
+                            AI
+                        </div>
+                    </div>
+                    <div class="ml-3 bg-white rounded-lg rounded-tl-none py-2 px-4 shadow-sm">
+                        <div class="typing-indicator">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+                `;
+                chatMessages.appendChild(typingDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            // Function to remove typing indicator
+            function removeTypingIndicator() {
+                const typingIndicator = document.getElementById('typing-indicator');
+                if (typingIndicator) {
+                    typingIndicator.remove();
+                }
+            }
+            async function sendMessage(message) {
+                try {
+                    // Get the current chat_id from URL or use a default
+                    let chatId;
+                    const pathMatch = window.location.pathname.match(/\/chat\/(\d+)/);
+                    if (pathMatch && pathMatch[1]) {
+                        chatId = pathMatch[1];
+                    } else {
+                        // If we're not on a specific chat page, create a new chat first
+                        const newChatResponse = await fetch('/api/new_chat', { method: 'POST' });
+                        const newChatData = await newChatResponse.json();
+                        chatId = newChatData.chat_id;
+                        // Update URL without refreshing
+                        window.history.pushState({}, '', `/chat/${chatId}`);
+                    }
+
+                    // Now send the message to the correct endpoint
+                    const response = await fetch(`/api/chat/${chatId}/send`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ message }),
+                    });
+
+                    const messageData = await response.json();
+                    if (messageData.status !== 'success') {
+                        throw new Error(messageData.error || 'Failed to send message');
+                    }
+
+                    // Then use the Gemini AI to get a response
+                    const aiResponse = await fetch('/api/chat', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ message }),
+                    });
+
+                    const aiData = await aiResponse.json();
+
+                    // Save AI response to database too
+                    if (aiData.response) {
+                        await fetch(`/api/chat/${chatId}/send`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                message: aiData.response,
+                                is_ai: true
+                            }),
+                        });
+                    }
+
+                    return aiData;
+                } catch (error) {
+                    console.error('Error:', error);
+                    return { error: "I'm having trouble connecting right now. Please try again later." };
+                }
+            }
+            // Handle form submission
+            chatForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const message = messageInput.value.trim();
+                if (!message) return;
+
+                // Display user message
+                addMessage(message, true);
+                messageInput.value = '';
+
+                // Show typing indicator
+                addTypingIndicator();
+
+                // Send message to server
+                const data = await sendMessage(message);
+
+                // Remove typing indicator
+                removeTypingIndicator();
+
+                // Display AI response
+                if (data.response) {
+                    addMessage(data.response);
+                } else {
+                    addMessage(data.error || "I'm sorry, I couldn't process your request. Please try again.");
+                }
+            });
+
+            // Handle suggested questions
+            suggestedQuestions.forEach(button => {
+                button.addEventListener('click', () => {
+                    const question = button.textContent;
+                    messageInput.value = question;
+                    chatForm.dispatchEvent(new Event('submit'));
+                });
+            });
+
+            // For mobile sidebar toggle
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            mobileMenuButton.addEventListener('click', () => {
+                const sidebar = document.querySelector('.w-64');
+
+                // Create overlay if it doesn't exist
+                let overlay = document.getElementById('mobile-overlay');
+                if (!overlay) {
+                    overlay = document.createElement('div');
+                    overlay.id = 'mobile-overlay';
+                    overlay.className = 'fixed inset-0 bg-black bg-opacity-50 z-40 hidden';
+                    document.body.appendChild(overlay);
+
+                    // Close sidebar when clicking overlay
+                    overlay.addEventListener('click', () => {
+                        sidebar.classList.add('hidden');
+                        sidebar.classList.remove('fixed', 'z-50', 'left-0', 'top-0', 'h-screen', 'shadow-lg', 'sidebar-mobile');
+                        overlay.classList.add('hidden');
+                    });
+                }
+
+                // Toggle sidebar visibility
+                if (sidebar.classList.contains('hidden')) {
+                    // Show sidebar
+                    sidebar.classList.remove('hidden');
+                    sidebar.classList.add('fixed', 'z-50', 'left-0', 'top-0', 'h-screen', 'shadow-lg', 'sidebar-mobile');
+                    overlay.classList.remove('hidden');
+                } else {
+                    // Hide sidebar
+                    sidebar.classList.add('hidden');
+                    sidebar.classList.remove('fixed', 'z-50', 'left-0', 'top-0', 'h-screen', 'shadow-lg', 'sidebar-mobile');
+                    overlay.classList.add('hidden');
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
